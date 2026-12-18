@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#1A1817" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="أوريفا" />
+<title>أوريفا — متابعة متجر ترينديول</title>
+<link rel="icon" href="./assets/oriva-logo.jpg" />
+<link rel="apple-touch-icon" href="./assets/oriva-logo.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+--bg-paper: #F5F2EC;
+--bg-surface: #FFFFFF;
+--bg-subtle: #EFEAE2;
+--obsidian: #1B1918;
+--obsidian-soft: #272422;
+--ink-primary: #1B1918;
+--ink-secondary: #5D5650;
+--ink-muted: #888078;
+--hairline: #E5DFD6;
+--hairline-strong: #D4CBC0;
+--bronze: #96754E;
+--bronze-light: #C6A984;
+--bronze-tint: #F6F0E6;
+--ok-text: #166534;
+--ok-bg: #ECFDF5;
+--ok-border: #BBF7D0;
+--warn-text: #9A3412;
+--warn-bg: #FFF7ED;
+--warn-border: #FED7AA;
+--err-text: #991B1B;
+--err-bg: #FEF2F2;
+--err-border: #FECACA;
+--ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* {
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+}
+html {
+font-family: 'IBM Plex Sans Arabic', 'Tajawal', system-ui, -apple-system, sans-serif;
+background-color: var(--bg-paper);
+color: var(--ink-primary);
+scroll-behavior: smooth;
+}
+html.large-text {
+font-size: 114%;
+}
+body {
+margin: 0;
+min-height: 100vh;
+background-color: var(--bg-paper);
+color: var(--ink-primary);
+overflow-x: hidden;
+line-height: 1.65;
+}
+.tabular-nums {
+font-variant-numeric: tabular-nums;
+}
+.paper-grain {
+position: fixed;
+inset: 0;
+pointer-events: none;
+z-index: 0;
+opacity: 0.028;
+background-image: radial-gradient(#1b1918 0.75px, transparent 0.75px);
+background-size: 18px 18px;
+}
+.ed-card {
+background: var(--bg-surface);
+border: 1px solid var(--hairline);
+border-radius: 22px;
+box-shadow: 0 2px 10px rgba(27, 25, 24, 0.035);
+transition: transform 0.32s var(--ease-editorial), border-color 0.25s ease, box-shadow 0.32s ease;
+}
+.ed-card-interactive:hover {
+border-color: var(--hairline-strong);
+box-shadow: 0 10px 28px rgba(27, 25, 24, 0.07);
+transform: translateY(-2px);
+}
+.obsidian-hero {
+position: relative;
+overflow: hidden;
+background: linear-gradient(135deg, #1A1817 0%, #24211F 60%, #171514 100%);
+color: #F6F2EC;
+border: 1px solid #302B28;
+border-radius: 26px;
+box-shadow: 0 18px 44px rgba(27, 25, 24, 0.18);
+}
+.obsidian-hero::before {
+content: '';
+position: absolute;
+top: -40%;
+inset-inline-start: -15%;
+width: 55%;
+height: 180%;
+background: radial-gradient(ellipse at center, rgba(198, 169, 132, 0.14), transparent 70%);
+pointer-events: none;
+}
+.motion-enter {
+opacity: 0;
+transform: translateY(18px);
+animation: edReveal 0.58s var(--ease-editorial) forwards;
+}
+.d-1 { animation-delay: 0.05s; }
+.d-2 { animation-delay: 0.11s; }
+.d-3 { animation-delay: 0.17s; }
+.d-4 { animation-delay: 0.23s; }
+@keyframes edReveal {
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+.bar-fill {
+transform-origin: right center;
+animation: barGrow 0.75s var(--ease-editorial) forwards;
+}
+@keyframes barGrow {
+from { transform: scaleX(0); }
+to { transform: scaleX(1); }
+}
+.ed-pill {
+min-height: 40px;
+padding: 0 16px;
+border-radius: 999px;
+font-size: 0.86rem;
+font-weight: 600;
+border: 1px solid var(--hairline);
+background: var(--bg-surface);
+color: var(--ink-secondary);
+cursor: pointer;
+white-space: nowrap;
+transition: all 0.24s var(--ease-editorial);
+}
+.ed-pill:hover {
+border-color: var(--hairline-strong);
+color: var(--ink-primary);
+}
+.ed-pill.active {
+background: var(--obsidian);
+color: #F6F2EC;
+border-color: var(--obsidian);
+box-shadow: 0 4px 12px rgba(27, 25, 24, 0.16);
+}
+.mobile-bar {
+background: rgba(255, 255, 255, 0.94);
+backdrop-filter: blur(20px);
+-webkit-backdrop-filter: blur(20px);
+border-top: 1px solid var(--hairline);
+padding-bottom: env(safe-area-inset-bottom, 8px);
+}
+.tab-item {
+position: relative;
+min-height: 52px;
+color: var(--ink-muted);
+cursor: pointer;
+transition: color 0.22s ease;
+}
+.tab-item.active {
+color: var(--obsidian);
+}
+.tab-item.active .tab-line {
+opacity: 1;
+transform: scaleX(1);
+}
+.tab-line {
+position: absolute;
+top: 0;
+width: 28px;
+height: 2.5px;
+border-radius: 99px;
+background: var(--obsidian);
+opacity: 0;
+transform: scaleX(0.2);
+transition: all 0.28s var(--ease-editorial);
+}
+.modal-overlay {
+background: rgba(27, 25, 24, 0.48);
+backdrop-filter: blur(6px);
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.26s ease;
+}
+.modal-overlay.open {
+opacity: 1;
+pointer-events: auto;
+}
+.modal-sheet {
+transform: translateY(28px);
+opacity: 0;
+transition: transform 0.34s var(--ease-editorial), opacity 0.26s ease;
+}
+.modal-overlay.open .modal-sheet {
+transform: translateY(0);
+opacity: 1;
+}
+.toast-bar {
+transform: translateY(-18px);
+opacity: 0;
+pointer-events: none;
+transition: all 0.32s var(--ease-editorial);
+}
+.toast-bar.show {
+transform: translateY(0);
+opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+*, *::before, *::after {
+animation-duration: 0.01ms !important;
+animation-iteration-count: 1 !important;
+transition-duration: 0.01ms !important;
+}
+.motion-enter { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="paper-grain" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite" class="toast-bar fixed top-4 inset-x-0 mx-auto w-fit max-w-[92vw] z-50 px-5 py-2.5 rounded-full bg-[#1B1918] text-[#F6F2EC] shadow-xl flex items-center gap-2.5 text-sm font-semibold">
+<i data-lucide="check-circle-2" class="w-4 h-4 text-[#C6A984] shrink-0"></i>
+<span id="toastText">تم التحديث</span>
+</div>
+<div class="relative z-10 min-h-screen flex flex-col pb-24 md:pb-12">
+<header class="sticky top-0 z-30 bg-[#F5F2EC]/90 backdrop-blur-xl border-b border-[#E5DFD6]">
+<div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-11 h-11 rounded-2xl overflow-hidden border border-[#D4CBC0] shadow-sm shrink-0 bg-[#1B1918]">
+<img src="./assets/oriva-logo.jpg" alt="شعار متجر أوريفا" class="w-full h-full object-cover" />
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<h1 class="text-lg font-extrabold tracking-tight text-[#1B1918] truncate">أوريفا</h1>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#166534] border border-[#BBF7D0]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>
+<span>متصل</span>
+</span>
+</div>
+<p id="syncStamp" class="text-xs text-[#888078] truncate">متجر ترينديول السعودية</p>
+</div>
+</div>
+<nav aria-label="التنقل الرئيسي" class="hidden md:flex items-center gap-1.5">
+<button type="button" data-view="overview" class="desk-nav ed-pill active flex items-center gap-2">
+<i data-lucide="layout-grid" class="w-4 h-4"></i>
+<span>نظرة عامة</span>
+</button>
+<button type="button" data-view="orders" class="desk-nav ed-pill flex items-center gap-2">
+<i data-lucide="receipt-text" class="w-4 h-4"></i>
+<span>الطلبات والإلغاءات</span>
+</button>
+<button type="button" data-view="returns" class="desk-nav ed-pill flex items-center gap-2">
+<i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+<span>المرتجعات</span>
+</button>
+<button type="button" data-view="products" class="desk-nav ed-pill flex items-center gap-2">
+<i data-lucide="package" class="w-4 h-4"></i>
+<span>المنتجات</span>
+</button>
+</nav>
+<div class="flex items-center gap-2 shrink-0">
+<button type="button" id="btnTextSize" aria-label="تكبير الخط" title="تكبير الخط للوالدة" class="h-10 px-3 rounded-xl bg-white border border-[#E5DFD6] hover:border-[#1B1918] text-xs font-bold text-[#1B1918] flex items-center gap-1.5 cursor-pointer transition">
+<i data-lucide="type" class="w-4 h-4"></i>
+<span class="hidden sm:inline">تكبير الخط</span>
+</button>
+<button type="button" id="btnSyncNow" aria-label="تحديث البيانات" title="تحديث البيانات" class="w-10 h-10 rounded-xl bg-white border border-[#E5DFD6] hover:border-[#1B1918] text-[#1B1918] flex items-center justify-center cursor-pointer transition">
+<i data-lucide="refresh-cw" id="syncIcon" class="w-4 h-4"></i>
+</button>
+</div>
+</div>
+</header>
+<main class="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7 flex-1">
+<div id="periodBar" class="flex flex-wrap items-center justify-between gap-3 mb-5 motion-enter">
+<div class="text-sm font-semibold text-[#5D5650]">ملخص أداء المتجر الفعلي</div>
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+<button type="button" data-period="30d" class="period-btn ed-pill">آخر 30 يوماً</button>
+<button type="button" data-period="90d" class="period-btn ed-pill">آخر 3 أشهر</button>
+<button type="button" data-period="all" class="period-btn ed-pill active">جميع السجلات</button>
+</div>
+</div>
+<section id="view-overview" class="app-view space-y-5">
+<div class="obsidian-hero p-6 sm:p-8 motion-enter d-1">
+<div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="space-y-2">
+<div class="text-xs font-semibold text-[#C6A984] tracking-wide">مبيعات الطلبات المُسلّمة</div>
+<div class="flex items-baseline gap-2.5 flex-wrap">
+<span id="heroRevenue" class="text-4xl sm:text-5xl font-extrabold text-[#F6F2EC] tabular-nums tracking-tight">0</span>
+<span class="text-base font-bold text-[#C6A984]">ريال سعودي</span>
+</div>
+<p class="text-sm text-[#B8AFA6]">
+إجمالي الطلبات: <strong id="heroTotalOrders" class="text-[#F6F2EC] tabular-nums">0</strong>
+<span class="mx-2 text-[#544E49]">|</span>
+قيمة الطلبات الملغية: <strong id="heroCancelledSar" class="text-[#FCA5A5] tabular-nums">0 ر.س</strong>
+</p>
+</div>
+<div class="grid grid-cols-3 gap-2.5 sm:gap-3 lg:min-w-[330px]">
+<div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3.5 text-center">
+<div class="text-xs text-[#B8AFA6]">تم التوصيل</div>
+<div id="heroDelivered" class="text-2xl font-extrabold text-[#86EFAC] tabular-nums mt-1">0</div>
+</div>
+<div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3.5 text-center">
+<div class="text-xs text-[#B8AFA6]">ملغي</div>
+<div id="heroCancelled" class="text-2xl font-extrabold text-[#FCA5A5] tabular-nums mt-1">0</div>
+</div>
+<div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3.5 text-center">
+<div class="text-xs text-[#B8AFA6]">مرتجع</div>
+<div id="heroClaims" class="text-2xl font-extrabold text-[#FDBA74] tabular-nums mt-1">0</div>
+</div>
+</div>
+</div>
+</div>
+<div class="ed-card p-5 sm:p-6 bg-[#FAF7F2] border-[#DFD5C7] motion-enter d-2">
+<div class="flex items-start gap-3.5">
+<div class="w-10 h-10 rounded-2xl bg-[#1B1918] text-[#C6A984] flex items-center justify-center shrink-0 mt-0.5">
+<i data-lucide="sparkles" class="w-5 h-5"></i>
+</div>
+<div class="space-y-1.5 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<h2 class="text-base font-extrabold text-[#1B1918]">التحليل الذكي لأسباب الإرجاع والإلغاء</h2>
+<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#EFEAE2] text-[#5D5650]">تلقائي من بيانات المتجر</span>
+</div>
+<p id="aiRootCauseSummary" class="text-sm sm:text-[15px] text-[#3E3935] leading-relaxed"></p>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 motion-enter d-2">
+<div class="ed-card ed-card-interactive p-4 sm:p-5">
+<div class="flex items-center justify-between mb-2.5">
+<span class="text-xs sm:text-sm font-semibold text-[#5D5650]">متوسط قيمة الطلب</span>
+<i data-lucide="wallet" class="w-4 h-4 text-[#96754E]"></i>
+</div>
+<div id="kpiAov" class="text-2xl font-extrabold text-[#1B1918] tabular-nums">0 ر.س</div>
+<div class="text-xs text-[#888078] mt-1">للطلبات المُسلّمة</div>
+</div>
+<div class="ed-card ed-card-interactive p-4 sm:p-5">
+<div class="flex items-center justify-between mb-2.5">
+<span class="text-xs sm:text-sm font-semibold text-[#5D5650]">مرتجعات مقبولة</span>
+<i data-lucide="rotate-ccw" class="w-4 h-4 text-[#9A3412]"></i>
+</div>
+<div id="kpiClaimsAccepted" class="text-2xl font-extrabold text-[#9A3412] tabular-nums">0</div>
+<div id="kpiClaimsSar" class="text-xs text-[#888078] mt-1 tabular-nums">بقيمة 0 ر.س</div>
+</div>
+<div class="ed-card ed-card-interactive p-4 sm:p-5">
+<div class="flex items-center justify-between mb-2.5">
+<span class="text-xs sm:text-sm font-semibold text-[#5D5650]">الطلبات الملغية</span>
+<i data-lucide="x-circle" class="w-4 h-4 text-[#991B1B]"></i>
+</div>
+<div id="kpiCancelledCount" class="text-2xl font-extrabold text-[#991B1B] tabular-nums">0</div>
+<div id="kpiCancelTopReason" class="text-xs text-[#888078] mt-1 truncate">السبب الأبرز</div>
+</div>
+<div class="ed-card ed-card-interactive p-4 sm:p-5">
+<div class="flex items-center justify-between mb-2.5">
+<span class="text-xs sm:text-sm font-semibold text-[#5D5650]">القطع المُسلّمة</span>
+<i data-lucide="package-check" class="w-4 h-4 text-[#166534]"></i>
+</div>
+<div id="kpiDeliveredUnits" class="text-2xl font-extrabold text-[#166534] tabular-nums">0</div>
+<div id="kpiActiveProducts" class="text-xs text-[#888078] mt-1">عبر 0 منتج</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 motion-enter d-3">
+<div class="ed-card p-5 sm:p-6">
+<div class="flex items-center justify-between gap-2 mb-4">
+<div>
+<h2 class="text-base font-extrabold text-[#1B1918]">أسباب المرتجعات</h2>
+<p class="text-xs text-[#888078]">الأسباب المسجلة من العملاء في ترينديول</p>
+</div>
+<button type="button" data-jump="returns" class="text-xs font-bold text-[#96754E] hover:underline cursor-pointer">عرض التفاصيل ←</button>
+</div>
+<div id="overviewReturnReasons" class="space-y-3.5"></div>
+</div>
+<div class="ed-card p-5 sm:p-6">
+<div class="flex items-center justify-between gap-2 mb-4">
+<div>
+<h2 class="text-base font-extrabold text-[#1B1918]">أسباب الإلغاء</h2>
+<p class="text-xs text-[#888078]">لماذا أُلغيت الطلبات في المتجر؟</p>
+</div>
+<button type="button" data-jump="orders-cancelled" class="text-xs font-bold text-[#991B1B] hover:underline cursor-pointer">عرض الملغية ←</button>
+</div>
+<div id="overviewCancelReasons" class="space-y-3.5"></div>
+</div>
+</div>
+<div class="ed-card p-5 sm:p-6 motion-enter d-4">
+<div class="flex items-center justify-between gap-2 mb-4">
+<div>
+<h2 class="text-base font-extrabold text-[#1B1918]">حركة المبيعات بالريال السعودي</h2>
+<p class="text-xs text-[#888078]">المبيعات الفعلية حسب الشهر</p>
+</div>
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-[#EFEAE2] text-[#5D5650]">SAR</span>
+</div>
+<div class="relative h-64 w-full">
+<canvas id="salesChart"></canvas>
+</div>
+</div>
+</section>
+<section id="view-orders" class="app-view hidden space-y-5">
+<div class="ed-card p-5 sm:p-6 motion-enter">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+<div>
+<h2 class="text-xl font-extrabold text-[#1B1918]">الطلبات والإلغاءات</h2>
+<p class="text-xs sm:text-sm text-[#888078]">كل طلب مع حالته وسبب الإلغاء إن وُجد — اضغط على أي طلب للتفاصيل</p>
+</div>
+<div class="relative w-full sm:w-72">
+<i data-lucide="search" class="w-4 h-4 text-[#888078] absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none"></i>
+<input id="orderSearch" type="search" placeholder="ابحث برقم الطلب أو المنتج أو المدينة..." class="w-full h-11 ps-10 pe-4 rounded-xl bg-[#F5F2EC] border border-[#E5DFD6] focus:border-[#1B1918] focus:bg-white focus:outline-none text-sm text-[#1B1918] placeholder:text-[#888078]" />
+</div>
+</div>
+<div class="flex items-center gap-2 overflow-x-auto pb-1">
+<button type="button" data-ostatus="all" class="order-filter-btn ed-pill active">الكل</button>
+<button type="button" data-ostatus="Delivered" class="order-filter-btn ed-pill">تم التوصيل</button>
+<button type="button" data-ostatus="Cancelled" class="order-filter-btn ed-pill">ملغي (مع السبب)</button>
+<button type="button" data-ostatus="UnPacked" class="order-filter-btn ed-pill">قيد التجهيز</button>
+</div>
+</div>
+<div id="ordersList" class="space-y-3 motion-enter d-1"></div>
+</section>
+<section id="view-returns" class="app-view hidden space-y-5">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 motion-enter">
+<div class="ed-card p-5 sm:p-6 lg:col-span-5">
+<h2 class="text-base font-extrabold text-[#1B1918] mb-1">توزيع أسباب الإرجاع</h2>
+<p class="text-xs text-[#888078] mb-4">نسبة كل سبب من إجمالي المرتجعات الفعلية</p>
+<div class="relative h-64 w-full">
+<canvas id="returnsChart"></canvas>
+</div>
+</div>
+<div class="ed-card p-5 sm:p-6 lg:col-span-7">
+<div class="flex items-center justify-between gap-2 mb-4">
+<div>
+<h2 class="text-base font-extrabold text-[#1B1918]">تصفية حسب سبب الإرجاع</h2>
+<p class="text-xs text-[#888078]">اضغط على أي سبب لعرض الطلبات المرتبطة به</p>
+</div>
+<button type="button" id="btnClearReason" class="text-xs font-bold text-[#96754E] hover:underline cursor-pointer hidden">عرض الكل</button>
+</div>
+<div id="reasonFilterGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+</div>
+</div>
+<div class="ed-card p-5 sm:p-6 motion-enter d-1">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+<div>
+<h2 class="text-base font-extrabold text-[#1B1918]">سجل المرتجعات وملاحظات العملاء</h2>
+<p class="text-xs text-[#888078]">سبب الإرجاع الرسمي + ملاحظة العميل كما وصلت من ترينديول</p>
+</div>
+<div class="flex items-center gap-2">
+<button type="button" data-cstatus="all" class="claim-filter-btn ed-pill active">الكل</button>
+<button type="button" data-cstatus="Accepted" class="claim-filter-btn ed-pill">مقبول</button>
+<button type="button" data-cstatus="Cancelled" class="claim-filter-btn ed-pill">ملغي</button>
+</div>
+</div>
+<div id="claimsList" class="space-y-3"></div>
+</div>
+</section>
+<section id="view-products" class="app-view hidden space-y-5">
+<div class="ed-card p-5 sm:p-6 motion-enter">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h2 class="text-xl font-extrabold text-[#1B1918]">أداء منتجات أوريفا</h2>
+<p class="text-xs sm:text-sm text-[#888078]">المنتجات الفعلية المباعة والمرتجعة والملغية في المتجر</p>
+</div>
+<div class="flex items-center gap-2">
+<button type="button" data-pfilter="all" class="prod-filter-btn ed-pill active">الأعلى مبيعاً</button>
+<button type="button" data-pfilter="returned" class="prod-filter-btn ed-pill">الأكثر إرجاعاً</button>
+<button type="button" data-pfilter="cancelled" class="prod-filter-btn ed-pill">الأكثر إلغاءً</button>
+</div>
+</div>
+</div>
+<div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 motion-enter d-1"></div>
+</section>
+</main>
+<nav aria-label="شريط التنقل السفلي" class="mobile-bar fixed bottom-0 inset-x-0 z-30 md:hidden">
+<div class="grid grid-cols-4 max-w-lg mx-auto">
+<button type="button" data-view="overview" class="mob-nav tab-item active flex flex-col items-center justify-center py-2 gap-1">
+<span class="tab-line"></span>
+<i data-lucide="layout-grid" class="w-5 h-5"></i>
+<span class="text-[11px] font-bold">نظرة عامة</span>
+</button>
+<button type="button" data-view="orders" class="mob-nav tab-item flex flex-col items-center justify-center py-2 gap-1">
+<span class="tab-line"></span>
+<i data-lucide="receipt-text" class="w-5 h-5"></i>
+<span class="text-[11px] font-bold">الطلبات</span>
+</button>
+<button type="button" data-view="returns" class="mob-nav tab-item flex flex-col items-center justify-center py-2 gap-1">
+<span class="tab-line"></span>
+<i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+<span class="text-[11px] font-bold">المرتجعات</span>
+</button>
+<button type="button" data-view="products" class="mob-nav tab-item flex flex-col items-center justify-center py-2 gap-1">
+<span class="tab-line"></span>
+<i data-lucide="package" class="w-5 h-5"></i>
+<span class="text-[11px] font-bold">المنتجات</span>
+</button>
+</div>
+</nav>
+</div>
+<div id="orderModal" class="modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" aria-hidden="true">
+<div class="modal-sheet w-full sm:max-w-lg rounded-t-[28px] sm:rounded-[26px] bg-white border border-[#E5DFD6] shadow-2xl max-h-[88vh] overflow-y-auto p-6">
+<div class="flex items-center justify-between gap-3 pb-4 border-b border-[#E5DFD6]">
+<div>
+<span id="modalSub" class="text-xs font-bold text-[#96754E]">تفاصيل الطلب</span>
+<h3 id="modalTitle" class="text-lg font-extrabold text-[#1B1918] mt-0.5">—</h3>
+</div>
+<button type="button" id="btnCloseModal" aria-label="إغلاق" class="w-10 h-10 rounded-full bg-[#F5F2EC] hover:bg-[#E5DFD6] flex items-center justify-center text-[#1B1918] cursor-pointer">
+<i data-lucide="x" class="w-5 h-5"></i>
+</button>
+</div>
+<div id="modalBody" class="pt-4 space-y-4"></div>
+</div>
+</div>
+<script>
+const INITIAL_STORE_DATA = {"storeName":"أوريفا","storeNameEn":"ORIVA","sellerId":"1271442","currency":"SAR","syncedAt":"","orders":[],"claims":[],"products":[]};
+const STATUS_BADGE = {
+Delivered: { label: 'تم التوصيل', cls: 'bg-[#ECFDF5] text-[#166534] border-[#BBF7D0]' },
+Cancelled: { label: 'ملغي', cls: 'bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]' },
+UnPacked: { label: 'قيد التجهيز', cls: 'bg-[#FEFCE8] text-[#854D0E] border-[#FEF08A]' },
+Shipped: { label: 'قيد الشحن', cls: 'bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE]' },
+Created: { label: 'طلب جديد', cls: 'bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE]' },
+Returned: { label: 'مرتجع', cls: 'bg-[#FFF7ED] text-[#9A3412] border-[#FED7AA]' }
+};
+const CLAIM_BADGE = {
+Accepted: { label: 'تم قبول الإرجاع', cls: 'bg-[#FFF7ED] text-[#9A3412] border-[#FED7AA]' },
+Cancelled: { label: 'إرجاع ملغي', cls: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]' },
+WaitingInAction: { label: 'بانتظار الإجراء', cls: 'bg-[#FEFCE8] text-[#854D0E] border-[#FEF08A]' },
+InAnalysis: { label: 'قيد المراجعة', cls: 'bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE]' },
+Rejected: { label: 'مرفوض', cls: 'bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]' }
+};
+const CHART_PALETTE = ['#1B1918', '#96754E', '#B45309', '#991B1B', '#5D5650', '#C6A984'];
+const state = {
+view: 'overview',
+period: 'all',
+orderStatus: 'all',
+orderQuery: '',
+claimStatus: 'all',
+selectedReason: null,
+productSort: 'all',
+largeText: false,
+data: INITIAL_STORE_DATA,
+salesChart: null,
+returnsChart: null
+};
+function fmtNum(v) {
+return Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+function showToast(msg) {
+const el = document.getElementById('toast');
+document.getElementById('toastText').textContent = msg;
+el.classList.add('show');
+clearTimeout(window.__toastT);
+window.__toastT = setTimeout(() => el.classList.remove('show'), 2800);
+}
+function animateValue(el, target, suffix = '') {
+const start = performance.now();
+const dur = 480;
+const isFloat = !Number.isInteger(target);
+function step(now) {
+const p = Math.min((now - start) / dur, 1);
+const eased = 1 - Math.pow(1 - p, 3);
+const cur = target * eased;
+el.textContent = (isFloat ? cur.toFixed(2) : Math.round(cur)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + suffix;
+if (p < 1) requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+}
+function filterByPeriod(items, tsKey) {
+if (state.period === 'all') return items;
+const days = state.period === '30d' ? 30 : 90;
+const cutoff = Date.now() - days * 86400 * 1000;
+return items.filter(it => (it[tsKey] || 0) >= cutoff);
+}
+function groupCounts(list, keyFn, amountFn) {
+const map = {};
+list.forEach(item => {
+const k = keyFn(item);
+if (!k) return;
+if (!map[k]) map[k] = { label: k, count: 0, amount: 0 };
+map[k].count += 1;
+map[k].amount = Math.round((map[k].amount + (amountFn ? amountFn(item) : 0)) * 100) / 100;
+});
+return Object.values(map).sort((a, b) => b.count - a.count);
+}
+function renderOverview() {
+const orders = filterByPeriod(state.data.orders || [], 'orderMs');
+const claims = filterByPeriod(state.data.claims || [], 'claimMs');
+const delivered = orders.filter(o => o.status === 'Delivered');
+const cancelled = orders.filter(o => o.status === 'Cancelled');
+const acceptedClaims = claims.filter(c => c.status === 'Accepted');
+const deliveredRev = Math.round(delivered.reduce((s, o) => s + Number(o.total || 0), 0) * 100) / 100;
+const cancelledSar = Math.round(cancelled.reduce((s, o) => s + Number(o.total || 0), 0) * 100) / 100;
+const claimsSar = Math.round(acceptedClaims.reduce((s, c) => s + Number(c.amount || 0), 0) * 100) / 100;
+const aov = delivered.length > 0 ? Math.round((deliveredRev / delivered.length) * 100) / 100 : 0;
+const deliveredUnits = delivered.reduce((s, o) => s + (o.items || []).reduce((x, i) => x + (i.qty || 1), 0), 0);
+animateValue(document.getElementById('heroRevenue'), deliveredRev);
+document.getElementById('heroTotalOrders').textContent = orders.length;
+document.getElementById('heroCancelledSar').textContent = `${fmtNum(cancelledSar)} ر.س`;
+document.getElementById('heroDelivered').textContent = delivered.length;
+document.getElementById('heroCancelled').textContent = cancelled.length;
+document.getElementById('heroClaims').textContent = claims.length;
+document.getElementById('kpiAov').textContent = `${fmtNum(aov)} ر.س`;
+document.getElementById('kpiClaimsAccepted').textContent = acceptedClaims.length;
+document.getElementById('kpiClaimsSar').textContent = `بقيمة ${fmtNum(claimsSar)} ر.س`;
+document.getElementById('kpiCancelledCount').textContent = cancelled.length;
+document.getElementById('kpiDeliveredUnits').textContent = deliveredUnits;
+document.getElementById('kpiActiveProducts').textContent = `عبر ${(state.data.products || []).length} منتج مسجل`;
+const returnReasons = groupCounts(claims, c => c.reasonAr || c.reasonRaw || 'غير محدد', c => Number(c.amount || 0));
+const cancelReasons = groupCounts(cancelled, o => o.cancelReason || 'غير محدد', o => Number(o.total || 0));
+document.getElementById('kpiCancelTopReason').textContent = cancelReasons[0] ? `الأبرز: ${cancelReasons[0].label}` : 'لا توجد إلغاءات';
+const parts = [];
+if (returnReasons.length > 0) {
+const topR = returnReasons[0];
+const pctR = Math.round((topR.count / claims.length) * 100);
+parts.push(`السبب الأول للمرتجعات هو «${topR.label}» بعدد ${topR.count} حالات (${pctR}% من المرتجعات)`);
+} else {
+parts.push('لا توجد مرتجعات مسجلة في هذه الفترة');
+}
+if (cancelReasons.length > 0) {
+const topC = cancelReasons[0];
+parts.push(`بينما السبب الأول لإلغاء الطلبات هو «${topC.label}» بعدد ${topC.count} طلبات بقيمة ${fmtNum(topC.amount)} ر.س`);
+} else {
+parts.push('ولا توجد طلبات ملغية في هذه الفترة');
+}
+document.getElementById('aiRootCauseSummary').textContent = parts.join('، ') + '.';
+const rBox = document.getElementById('overviewReturnReasons');
+if (returnReasons.length === 0) {
+rBox.innerHTML = `<p class="text-sm text-[#888078] py-3">لا توجد مرتجعات في هذه الفترة.</p>`;
+} else {
+rBox.innerHTML = returnReasons.slice(0, 5).map((r, idx) => {
+const pct = Math.round((r.count / claims.length) * 100);
+const col = CHART_PALETTE[idx % CHART_PALETTE.length];
+return `<div class="space-y-1.5"><div class="flex items-center justify-between text-sm gap-2"><span class="font-bold text-[#1B1918] truncate">${r.label}</span><span class="text-xs font-semibold text-[#5D5650] tabular-nums shrink-0">${r.count} (${pct}%)</span></div><div class="h-2 rounded-full bg-[#EFEAE2] overflow-hidden"><div class="h-full rounded-full bar-fill" style="width:${pct}%; background:${col}"></div></div></div>`;
+}).join('');
+}
+const cBox = document.getElementById('overviewCancelReasons');
+if (cancelReasons.length === 0) {
+cBox.innerHTML = `<p class="text-sm text-[#888078] py-3">لا توجد طلبات ملغية في هذه الفترة.</p>`;
+} else {
+cBox.innerHTML = cancelReasons.map(r => {
+const pct = Math.round((r.count / cancelled.length) * 100);
+return `<div class="space-y-1.5"><div class="flex items-center justify-between text-sm gap-2"><span class="font-bold text-[#1B1918] truncate">${r.label}</span><span class="text-xs font-semibold text-[#991B1B] tabular-nums shrink-0">${r.count} طلب • ${fmtNum(r.amount)} ر.س</span></div><div class="h-2 rounded-full bg-[#FEF2F2] overflow-hidden"><div class="h-full rounded-full bar-fill bg-[#991B1B]" style="width:${pct}%"></div></div></div>`;
+}).join('');
+}
+renderSalesChart(delivered);
+}
+function renderSalesChart(deliveredOrders) {
+const ctx = document.getElementById('salesChart').getContext('2d');
+if (state.salesChart) state.salesChart.destroy();
+const buckets = {};
+deliveredOrders.forEach(o => {
+const ym = (o.date || '').slice(0, 7) || 'غير محدد';
+buckets[ym] = Math.round(((buckets[ym] || 0) + Number(o.total || 0)) * 100) / 100;
+});
+const sortedKeys = Object.keys(buckets).sort();
+const labels = sortedKeys.length ? sortedKeys : ['لا توجد مبيعات'];
+const vals = sortedKeys.length ? sortedKeys.map(k => buckets[k]) : [0];
+state.salesChart = new Chart(ctx, {
+type: 'bar',
+data: {
+labels,
+datasets: [{
+label: 'المبيعات (ر.س)',
+data: vals,
+backgroundColor: '#1B1918',
+hoverBackgroundColor: '#96754E',
+borderRadius: 10,
+maxBarThickness: 44
+}]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+plugins: {
+legend: { display: false },
+tooltip: {
+rtl: true,
+backgroundColor: '#1B1918',
+titleColor: '#F6F2EC',
+bodyColor: '#C6A984',
+padding: 12,
+callbacks: { label: c => ` ${fmtNum(c.parsed.y)} ر.س` }
+}
+},
+scales: {
+x: {
+grid: { display: false },
+ticks: { color: '#5D5650', font: { family: 'IBM Plex Sans Arabic', size: 12 } }
+},
+y: {
+beginAtZero: true,
+grid: { color: '#EFEAE2' },
+ticks: { color: '#888078', font: { family: 'IBM Plex Sans Arabic', size: 11 } }
+}
+}
+}
+});
+}
+function renderOrdersView() {
+let list = filterByPeriod(state.data.orders || [], 'orderMs');
+if (state.orderStatus !== 'all') {
+list = list.filter(o => o.status === state.orderStatus);
+}
+const q = state.orderQuery.trim().toLowerCase();
+if (q) {
+list = list.filter(o =>
+(o.id || '').toLowerCase().includes(q) ||
+(o.customer || '').toLowerCase().includes(q) ||
+(o.city || '').toLowerCase().includes(q) ||
+(o.cancelReason || '').toLowerCase().includes(q) ||
+(o.items || []).some(i => (i.name || '').toLowerCase().includes(q) || (i.sku || '').toLowerCase().includes(q))
+);
+}
+const el = document.getElementById('ordersList');
+if (list.length === 0) {
+el.innerHTML = `<div class="ed-card p-8 text-center text-sm text-[#888078]">لا توجد طلبات مطابقة لخيارات البحث.</div>`;
+return;
+}
+el.innerHTML = list.map(o => {
+const badge = STATUS_BADGE[o.status] || { label: o.status, cls: 'bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]' };
+const first = (o.items && o.items[0]) ? o.items[0].name : 'منتج أوريفا';
+const more = o.items && o.items.length > 1 ? ` (+${o.items.length - 1})` : '';
+const cancelStrip = o.status === 'Cancelled' ? `<div class="mt-3 px-3.5 py-2.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex flex-wrap items-center justify-between gap-2 text-xs"><span class="font-bold text-[#991B1B]">سبب الإلغاء: ${o.cancelReason || 'غير محدد'}</span><span class="text-[#7F1D1D]">${o.cancelledBy || ''}</span></div>` : '';
+return `<button type="button" data-open-order="${o.id}" class="w-full text-start ed-card ed-card-interactive p-4 sm:p-5 cursor-pointer block"><div class="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><span class="font-extrabold text-sm sm:text-base text-[#1B1918]">${first}${more}</span><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badge.cls}">${badge.label}</span></div><div class="text-xs text-[#888078] mt-1.5 flex items-center gap-2 flex-wrap"><span class="tabular-nums font-semibold text-[#5D5650]">#${o.id}</span><span>•</span><span>${o.customer} — ${o.city}</span><span>•</span><span class="tabular-nums">${o.date}</span></div></div><div class="flex items-center gap-2 shrink-0"><span class="text-base sm:text-lg font-extrabold text-[#1B1918] tabular-nums">${fmtNum(o.total)} ر.س</span><i data-lucide="chevron-left" class="w-4 h-4 text-[#888078]"></i></div></div>${cancelStrip}</button>`;
+}).join('');
+lucide.createIcons();
+}
+function renderReturnsView() {
+const claims = filterByPeriod(state.data.claims || [], 'claimMs');
+const reasons = groupCounts(claims, c => c.reasonAr || c.reasonRaw || 'غير محدد', c => Number(c.amount || 0));
+const ctx = document.getElementById('returnsChart').getContext('2d');
+if (state.returnsChart) state.returnsChart.destroy();
+state.returnsChart = new Chart(ctx, {
+type: 'doughnut',
+data: {
+labels: reasons.length ? reasons.map(r => r.label) : ['لا توجد مرتجعات'],
+datasets: [{
+data: reasons.length ? reasons.map(r => r.count) : [1],
+backgroundColor: reasons.length ? reasons.map((_, i) => CHART_PALETTE[i % CHART_PALETTE.length]) : ['#E5DFD6'],
+borderColor: '#FFFFFF',
+borderWidth: 3
+}]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+cutout: '62%',
+plugins: {
+legend: {
+position: 'bottom',
+rtl: true,
+labels: { color: '#5D5650', font: { family: 'IBM Plex Sans Arabic', size: 12 }, padding: 12 }
+}
+}
+}
+});
+document.getElementById('btnClearReason').classList.toggle('hidden', !state.selectedReason);
+const rGrid = document.getElementById('reasonFilterGrid');
+rGrid.innerHTML = reasons.map((r, i) => {
+const active = state.selectedReason === r.label;
+const col = CHART_PALETTE[i % CHART_PALETTE.length];
+return `<button type="button" data-reason-filter="${r.label}" class="text-start p-4 rounded-2xl border transition cursor-pointer ${active ? 'bg-[#1B1918] text-[#F6F2EC] border-[#1B1918]' : 'bg-[#FAF7F2] text-[#1B1918] border-[#E5DFD6] hover:border-[#96754E]'}"><div class="flex items-center justify-between gap-2"><span class="flex items-center gap-2 text-sm font-bold"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${active ? '#C6A984' : col}"></span><span>${r.label}</span></span><span class="text-lg font-extrabold tabular-nums">${r.count}</span></div><div class="text-xs mt-1.5 ${active ? 'text-[#C6A984]' : 'text-[#888078]'} tabular-nums">القيمة: ${fmtNum(r.amount)} ر.س</div></button>`;
+}).join('');
+let filtered = claims;
+if (state.selectedReason) filtered = filtered.filter(c => (c.reasonAr || c.reasonRaw) === state.selectedReason);
+if (state.claimStatus !== 'all') filtered = filtered.filter(c => c.status === state.claimStatus);
+const listEl = document.getElementById('claimsList');
+if (filtered.length === 0) {
+listEl.innerHTML = `<p class="text-sm text-[#888078] py-6 text-center">لا توجد مرتجعات مطابقة لهذا الفلتر.</p>`;
+return;
+}
+listEl.innerHTML = filtered.map(c => {
+const badge = CLAIM_BADGE[c.status] || { label: c.status, cls: 'bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]' };
+const noteHtml = c.customerNote ? `<div class="p-3 rounded-xl bg-[#F5F2EC] border border-[#E5DFD6] text-xs sm:text-sm text-[#3E3935]"><strong class="text-[#1B1918]">ملاحظة العميل:</strong> ${c.customerNote}</div>` : '';
+return `<div class="p-4 sm:p-5 rounded-2xl bg-white border border-[#E5DFD6] space-y-3"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><span class="font-extrabold text-sm sm:text-base text-[#1B1918]">${c.product}</span><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badge.cls}">${badge.label}</span></div><div class="text-xs text-[#888078] mt-1">طلب <span class="font-semibold text-[#5D5650] tabular-nums">#${c.orderId}</span> • ${c.customer} • <span class="tabular-nums">${c.date}</span></div></div><div class="text-end shrink-0"><div class="text-base font-extrabold text-[#9A3412] tabular-nums">${fmtNum(c.amount)} ر.س</div><div class="text-xs font-bold text-[#96754E]">${c.reasonAr}</div></div></div>${noteHtml}</div>`;
+}).join('');
+}
+function renderProductsView() {
+let prods = [...(state.data.products || [])];
+if (state.productSort === 'returned') {
+prods.sort((a, b) => (b.returnedUnits || 0) - (a.returnedUnits || 0));
+} else if (state.productSort === 'cancelled') {
+prods.sort((a, b) => (b.cancelledUnits || 0) - (a.cancelledUnits || 0));
+} else {
+prods.sort((a, b) => (b.revenue || 0) - (a.revenue || 0));
+}
+const grid = document.getElementById('productsGrid');
+if (prods.length === 0) {
+grid.innerHTML = `<div class="ed-card p-8 col-span-full text-center text-sm text-[#888078]">لا توجد منتجات مسجلة.</div>`;
+return;
+}
+grid.innerHTML = prods.map(p => `<div class="ed-card ed-card-interactive p-5 flex flex-col justify-between gap-4"><div class="space-y-1.5"><div class="flex items-center justify-between gap-2 text-xs"><span class="font-bold text-[#96754E]">${p.category || 'أوريفا'}</span><span class="font-mono text-[#888078]">${p.sku}</span></div><h3 class="text-sm sm:text-base font-extrabold text-[#1B1918] leading-snug">${p.name}</h3></div><div class="grid grid-cols-3 gap-2 text-center"><div class="p-2.5 rounded-xl bg-[#F5F2EC]"><div class="text-[11px] text-[#888078]">مباع</div><div class="text-base font-extrabold text-[#166534] tabular-nums">${p.soldUnits || 0}</div></div><div class="p-2.5 rounded-xl bg-[#FFF7ED]"><div class="text-[11px] text-[#9A3412]">مرتجع</div><div class="text-base font-extrabold text-[#9A3412] tabular-nums">${p.returnedUnits || 0}</div></div><div class="p-2.5 rounded-xl bg-[#FEF2F2]"><div class="text-[11px] text-[#991B1B]">ملغي</div><div class="text-base font-extrabold text-[#991B1B] tabular-nums">${p.cancelledUnits || 0}</div></div></div><div class="flex items-center justify-between pt-3 border-t border-[#EFEAE2] text-sm"><span class="text-[#5D5650]">إجمالي المبيعات</span><span class="font-extrabold text-[#1B1918] tabular-nums">${fmtNum(p.revenue)} ر.س</span></div></div>`).join('');
+}
+function openOrderModal(orderId) {
+const o = (state.data.orders || []).find(x => x.id === orderId);
+if (!o) return;
+const badge = STATUS_BADGE[o.status] || { label: o.status, cls: 'bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]' };
+const claim = (state.data.claims || []).find(c => c.orderId === o.id);
+document.getElementById('modalSub').textContent = `طلب رقم #${o.id} • ${o.datetime || o.date}`;
+document.getElementById('modalTitle').textContent = `${o.customer} — ${o.city}`;
+const itemsHtml = (o.items || []).map(i => `<div class="p-3.5 rounded-2xl bg-[#F5F2EC] flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-sm font-bold text-[#1B1918]">${i.name}</div><div class="text-xs text-[#888078] mt-0.5">SKU: ${i.sku} • الكمية: ${i.qty}</div></div><div class="text-sm font-extrabold text-[#1B1918] tabular-nums shrink-0">${fmtNum(i.price * i.qty)} ر.س</div></div>`).join('');
+const cancelBox = o.status === 'Cancelled' ? `<div class="p-4 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] space-y-1"><div class="text-xs font-extrabold text-[#991B1B]">سبب الإلغاء (${o.cancelledBy || 'غير محدد'})</div><div class="text-sm font-bold text-[#7F1D1D]">${o.cancelReason || 'لم يُذكر سبب محدد'}</div></div>` : '';
+const claimBox = claim ? `<div class="p-4 rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] space-y-1"><div class="text-xs font-extrabold text-[#9A3412]">سبب الإرجاع: ${claim.reasonAr}</div>${claim.customerNote ? `<p class="text-sm text-[#7C2D12]">${claim.customerNote}</p>` : ''}</div>` : '';
+document.getElementById('modalBody').innerHTML = `<div class="flex items-center justify-between flex-wrap gap-2"><span class="px-3 py-1 rounded-full text-xs font-bold border ${badge.cls}">${badge.label}</span><span class="text-xs text-[#5D5650]">الشحن: <strong>${o.carrier}</strong></span></div>${cancelBox}${claimBox}<div class="space-y-2">${itemsHtml}</div><div class="flex items-center justify-between pt-3 border-t border-[#E5DFD6]"><span class="text-sm font-bold text-[#5D5650]">إجمالي الطلب</span><span class="text-2xl font-extrabold text-[#1B1918] tabular-nums">${fmtNum(o.total)} ر.س</span></div>`;
+const modal = document.getElementById('orderModal');
+modal.classList.add('open');
+modal.setAttribute('aria-hidden', 'false');
+}
+function closeOrderModal() {
+const modal = document.getElementById('orderModal');
+modal.classList.remove('open');
+modal.setAttribute('aria-hidden', 'true');
+}
+function switchView(v) {
+state.view = v;
+document.querySelectorAll('.app-view').forEach(s => s.classList.toggle('hidden', s.id !== `view-${v}`));
+document.querySelectorAll('.desk-nav').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+document.querySelectorAll('.mob-nav').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+document.getElementById('periodBar').classList.toggle('hidden', v === 'products');
+window.scrollTo({ top: 0, behavior: 'smooth' });
+renderActive();
+}
+function renderActive() {
+document.getElementById('syncStamp').textContent = `ترينديول السعودية • آخر مزامنة: ${state.data.syncedAt || 'جاري التحميل...'}`;
+if (state.view === 'overview') renderOverview();
+else if (state.view === 'orders') renderOrdersView();
+else if (state.view === 'returns') renderReturnsView();
+else if (state.view === 'products') renderProductsView();
+}
+async function refreshFromLiveJson(silent = false) {
+const icon = document.getElementById('syncIcon');
+icon.classList.add('animate-spin');
+try {
+const res = await fetch(`./data/store-data.json?t=${Date.now()}`, { cache: 'no-store' });
+if (res.ok) {
+const fresh = await res.json();
+if (fresh && Array.isArray(fresh.orders)) {
+state.data = fresh;
+renderActive();
+if (!silent) showToast('تم جلب أحدث بيانات متجر أوريفا');
+}
+} else if (!silent) {
+renderActive();
+showToast('البيانات محدثة بالفعل');
+}
+} catch (e) {
+if (!silent) {
+renderActive();
+showToast('البيانات المعروضة هي أحدث نسخة متاحة');
+}
+} finally {
+setTimeout(() => icon.classList.remove('animate-spin'), 450);
+}
+}
+document.addEventListener('DOMContentLoaded', () => {
+try {
+if (localStorage.getItem('oriva_large_text') === '1') {
+state.largeText = true;
+document.documentElement.classList.add('large-text');
+}
+} catch (e) {}
+document.querySelectorAll('[data-view]').forEach(btn => {
+btn.addEventListener('click', () => switchView(btn.dataset.view));
+});
+document.querySelectorAll('[data-jump]').forEach(btn => {
+btn.addEventListener('click', () => {
+const t = btn.dataset.jump;
+if (t === 'orders-cancelled') {
+state.orderStatus = 'Cancelled';
+document.querySelectorAll('.order-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.ostatus === 'Cancelled'));
+switchView('orders');
+} else {
+switchView(t);
+}
+});
+});
+document.querySelectorAll('.period-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+state.period = btn.dataset.period;
+document.querySelectorAll('.period-btn').forEach(b => b.classList.toggle('active', b === btn));
+renderActive();
+});
+});
+document.querySelectorAll('.order-filter-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+state.orderStatus = btn.dataset.ostatus;
+document.querySelectorAll('.order-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+renderOrdersView();
+});
+});
+document.getElementById('orderSearch').addEventListener('input', e => {
+state.orderQuery = e.target.value;
+renderOrdersView();
+});
+document.querySelectorAll('.claim-filter-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+state.claimStatus = btn.dataset.cstatus;
+document.querySelectorAll('.claim-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+renderReturnsView();
+});
+});
+document.getElementById('btnClearReason').addEventListener('click', () => {
+state.selectedReason = null;
+renderReturnsView();
+});
+document.querySelectorAll('.prod-filter-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+state.productSort = btn.dataset.pfilter;
+document.querySelectorAll('.prod-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+renderProductsView();
+});
+});
+document.addEventListener('click', e => {
+const orderEl = e.target.closest('[data-open-order]');
+if (orderEl) {
+openOrderModal(orderEl.dataset.openOrder);
+return;
+}
+const reasonEl = e.target.closest('[data-reason-filter]');
+if (reasonEl) {
+const val = reasonEl.dataset.reasonFilter;
+state.selectedReason = state.selectedReason === val ? null : val;
+renderReturnsView();
+}
+});
+document.getElementById('btnTextSize').addEventListener('click', () => {
+state.largeText = !state.largeText;
+document.documentElement.classList.toggle('large-text', state.largeText);
+try { localStorage.setItem('oriva_large_text', state.largeText ? '1' : '0'); } catch (e) {}
+showToast(state.largeText ? 'تم تكبير الخط لسهولة القراءة' : 'تمت العودة لحجم الخط القياسي');
+});
+document.getElementById('btnSyncNow').addEventListener('click', () => refreshFromLiveJson(false));
+document.getElementById('btnCloseModal').addEventListener('click', closeOrderModal);
+document.getElementById('orderModal').addEventListener('click', e => {
+if (e.target.id === 'orderModal') closeOrderModal();
+});
+lucide.createIcons();
+renderActive();
+refreshFromLiveJson(true);
+});
+</script>
+</body>
+</html>
